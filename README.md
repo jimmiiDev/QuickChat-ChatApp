@@ -56,6 +56,10 @@ cd server && npm install && npm run server
 cd client && npm install && npm run dev
 ```
 
+## Tests
+
+`cd server && npm test` checks login, sockets and messages with a stubbed database, so you don't need MongoDB.
+
 ## API
 
 Protected routes expect the JWT in a `token` header.

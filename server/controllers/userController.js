@@ -49,12 +49,17 @@ export const login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.json({ success: false, message: "Missing Details" });
+    }
+
     const userData = await User.findOne({ email });
 
-    const isPasswordCorrect = await bcrypt.compare(password, userData.password);
+    const isPasswordCorrect =
+      !!userData && (await bcrypt.compare(password, userData.password));
 
     if (!isPasswordCorrect) {
-      res.send({ success: false, message: "Invalid Credentials" });
+      return res.json({ success: false, message: "Invalid Credentials" });
     }
 
     const token = generateToken(userData._id);

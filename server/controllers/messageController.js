@@ -62,7 +62,11 @@ export const getMessages = async (req, res) => {
 export const markMessageAsSeen = async (req, res) => {
   try {
     const { id } = req.params;
-    await Message.findByIdAndUpdate(id, { seen: true });
+    // Only the receiver can mark a message as seen.
+    await Message.updateOne(
+      { _id: id, receiverId: req.user._id },
+      { seen: true }
+    );
     res.json({ success: true, message: "Message marked as seen" });
   } catch (error) {
     console.log(error.message);

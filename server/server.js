@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import cors from "cors";
 import http from "http";
+import jwt from "jsonwebtoken";
 import { connectDB } from "./lib/db.js";
 import userRoute from "./routes/userRoute.js";
 import messageRoute from "./routes/messageRoute.js";
@@ -21,9 +22,23 @@ export const io = new Server(server, {
 // Store online Users
 export const userSocketMap = {};
 
+// Identify the user from the signed token, not from an id the client sends
+io.use((socket, next) => {
+  try {
+    const { userId } = jwt.verify(
+      socket.handshake.auth.token,
+      process.env.JWT_SECRET
+    );
+    socket.userId = userId;
+    next();
+  } catch {
+    next(new Error("Unauthorized"));
+  }
+});
+
 // Socket.io connection handler
 io.on("connection", (socket) => {
-  const userId = socket.handshake.query.userId;
+  const { userId } = socket;
   console.log("New user connected with ID:", userId);
 
   if (userId) {
@@ -34,7 +49,8 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     console.log("User disconnected with ID:", userId);
-    delete userSocketMap[userId];
+    // Keep the user online if a newer tab has replaced this socket
+    if (userSocketMap[userId] === socket.id) delete userSocketMap[userId];
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
