@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
       const { data } = await axios.get("/api/auth/check");
       if (data.success) {
         setAuthUser(data?.user);
-        connectSocket(data?.user);
+        connectSocket(data?.user, token);
       }
     } catch (error) {
       toast.error(error?.message);
@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
       const { data } = await axios.post(`/api/auth/${state}`, credentials);
       if (data.success) {
         setAuthUser(data?.userData);
-        connectSocket(data?.userData);
+        connectSocket(data?.userData, data?.token);
         axios.defaults.headers.common["token"] = data?.token;
         setToken(data?.token);
         localStorage.setItem("token", data?.token);
@@ -70,10 +70,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   //   Connect socket function to handle socket connection and online user updates
-  const connectSocket = (userData) => {
+  const connectSocket = (userData, authToken) => {
     if (!userData || socket?.connected) return;
     const newSocket = io(backendUrl, {
-      query: { userId: userData._id },
+      auth: { token: authToken },
     });
     newSocket.connect();
     setSocket(newSocket);

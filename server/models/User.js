@@ -10,6 +10,13 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    // Never send the password hash in a response.
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
   }
 );
 
